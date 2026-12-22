@@ -2,10 +2,7 @@
 
 Obrigado pelo seu interesse em contribuir para o **ProfitColors**! 🎉
 
-Links úteis:
-- App online: https://rkvasne.github.io/profit-colors/app.html
-- Repositório: https://github.com/rkvasne/profit-colors
-- Issues: https://github.com/rkvasne/profit-colors/issues
+Consulte também a documentação do projeto: [README](README.md), [CHANGELOG](CHANGELOG.md), [Arquitetura](docs/arquitetura.md), [Decisões](docs/decisoes.md) e [Licença](LICENSE).
 
 Este documento contém diretrizes para garantir que sua contribuição seja suave e eficaz.
 
@@ -27,7 +24,7 @@ Tem uma ideia para deixar o projeto ainda melhor? Abra uma Issue com a tag `enha
 2. Clone o projeto para sua máquina.
 3. Crie uma branch para sua feature (`git checkout -b feature/MinhaFeature`).
 4. Faça suas alterações.
-5. Teste suas alterações localmente abrindo o arquivo `index.html` e `app.html`.
+5. Teste suas alterações localmente abrindo os arquivos `index.html`, `app.html` e `404.html`.
 6. Faça commit das suas alterações (`git commit -m 'feat: Adiciona nova funcionalidade'`).
 7. Faça push para a branch (`git push origin feature/MinhaFeature`).
 8. Abra um **Pull Request** no repositório original.
@@ -41,11 +38,11 @@ Tem uma ideia para deixar o projeto ainda melhor? Abra uma Issue com a tag `enha
 ## 🧪 Testes
 
 Como o projeto é frontend puro sem build system complexo:
-1. Abra `index.html` e `app.html` em diferentes navegadores (Chrome, Firefox, Edge).
+1. Abra `index.html`, `app.html` e `404.html` em diferentes navegadores (Chrome, Firefox, Edge).
 2. Verifique a responsividade em modo mobile (F12).
 3. Verifique contraste e legibilidade no tema escuro.
 4. Verifique se a conversão de cores está matematicamente correta.
 
 ## 📜 Licença
 
-Ao contribuir, você concorda que suas contribuições serão licenciadas sob a licença MIT do projeto.
+Ao contribuir, você concorda que suas contribuições serão licenciadas sob a [licença MIT](LICENSE) do projeto.

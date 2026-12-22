@@ -1,17 +1,17 @@
 # Política de Segurança
 
 Links úteis:
-- App online: https://rkvasne.github.io/profit-colors/app.html
-- Repositório: https://github.com/rkvasne/profit-colors
+- [App online](https://rkvasne.github.io/profit-colors/app.html)
+- [Repositório no GitHub](https://github.com/rkvasne/profit-colors)
 
 ## Versões Suportadas
 
 Como este é um projeto web (frontend puro), a "versão" é contínua. No entanto, recomendamos sempre utilizar a versão mais recente disponível na branch `main` ou através da página oficial.
 
-| Canal | Suportado |
-| --- | --- |
-| GitHub Pages (online) | :white_check_mark: |
-| Arquivos do repositório (offline) | :white_check_mark: |
+| Canal | Suportado | Observações |
+| --- | --- | --- |
+| GitHub Pages (online) | Sim | Canal oficial recomendado |
+| Arquivos do repositório (local) | Sim | A abertura local funciona, mas ícones e fontes de CDN (Font Awesome e Google Fonts) dependem de conexão ou cache do navegador (não há Service Worker) |
 
 ## Reportando uma Vulnerabilidade
 

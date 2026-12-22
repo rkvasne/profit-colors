@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - ProfitColors v0.1.5 - Kvasne.com</title>
+    <meta name="description" content="Página não encontrada no ProfitColors. Volte para a página inicial ou abra o conversor de cores para ProfitChart.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+
+    <!-- CSS 100% autocontido: funciona em rotas aninhadas no GitHub Pages e também em preview local -->
+    <style>
+        :root {
+            --bg-dark: #0B0F19;
+            --bg-card: #151A25;
+            --bg-glass: rgba(21, 26, 37, 0.78);
+            --text-primary: #ECEFF4;
+            --text-secondary: #8B9BB4;
+            --bullish: #00E396;
+            --bullish-glow: rgba(0, 227, 150, 0.4);
+            --bearish: #FF4560;
+            --bearish-glow: rgba(255, 69, 96, 0.35);
+            --primary: #2E93FA;
+            --primary-hover: #0077E6;
+            --grid-line: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navbar */
+        nav {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo i {
+            color: var(--bullish);
+            text-shadow: 0 0 12px var(--bullish-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.75rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, var(--primary), #0056b3);
+            color: #fff !important;
+            padding: 0.55rem 1.3rem;
+            border-radius: 8px;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 15px rgba(46, 147, 250, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 147, 250, 0.5);
+        }
+
+        /* Main Area com Trading Grid sutil */
+        .error-main {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 20px 72px;
+            background-color: var(--bg-dark);
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+                radial-gradient(circle at 20% 25%, rgba(0, 227, 150, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 30%, rgba(255, 69, 96, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(46, 147, 250, 0.09) 0%, transparent 50%);
+            background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
+            text-align: center;
+        }
+
+        /* Card Principal */
+        .error-card {
+            position: relative;
+            max-width: 620px;
+            width: 100%;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 24px;
+            padding: 3.25rem 2.5rem 2.75rem;
+            box-shadow:
+                0 24px 64px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .error-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--bullish), var(--primary), var(--bearish));
+        }
+
+        /* Mini ilustração de candles decorativa */
+        .candles-graphic {
+            display: inline-flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            height: 44px;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .candle {
+            position: relative;
+            width: 8px;
+            border-radius: 3px;
+        }
+
+        .candle::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            top: -8px;
+            bottom: -8px;
+            background: currentColor;
+            opacity: 0.55;
+            border-radius: 2px;
+        }
+
+        .candle.up {
+            color: var(--bullish);
+            background: var(--bullish);
+            box-shadow: 0 0 12px rgba(0, 227, 150, 0.35);
+        }
+
+        .candle.down {
+            color: var(--bearish);
+            background: var(--bearish);
+            box-shadow: 0 0 12px rgba(255, 69, 96, 0.35);
+        }
+
+        .error-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 69, 96, 0.12);
+            border: 1px solid rgba(255, 69, 96, 0.55);
+            padding: 0.38rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: var(--bearish);
+            margin-bottom: 1.25rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            box-shadow: 0 0 20px rgba(255, 69, 96, 0.2);
+        }
+
+        .error-code {
+            font-size: clamp(4.75rem, 14vw, 7.25rem);
+            font-weight: 800;
+            line-height: 0.95;
+            margin-bottom: 1rem;
+            letter-spacing: -0.05em;
+        }
+
+        .gradient-text {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--bullish), var(--primary), var(--bearish));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 6s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .error-title {
+            font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .error-desc {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 460px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.65;
+        }
+
+        .path-chip[hidden] {
+            display: none;
+        }
+
+        .path-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            max-width: 100%;
+            padding: 0.45rem 0.9rem;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            background: rgba(11, 15, 25, 0.75);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .path-chip .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--bearish);
+            box-shadow: 0 0 8px var(--bearish-glow);
+            flex-shrink: 0;
+        }
+
+        .path-chip span:last-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Botões */
+        .error-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.9rem 1.85rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.98rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            cursor: pointer;
+        }
+
+        .btn:focus-visible,
+        nav a:focus-visible,
+        footer a:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .btn-primary {
+            background: var(--bullish);
+            color: #061410;
+            box-shadow: 0 0 24px rgba(0, 227, 150, 0.32);
+        }
+
+        .btn-primary:hover {
+            background: #1affaf;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 227, 150, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.75rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            background: #080b12;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.25s ease;
+        }
+
+        footer a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(46, 147, 250, 0.5);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .gradient-text {
+                animation: none;
+            }
+            .btn,
+            .nav-btn {
+                transition: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0.9rem 1.25rem;
+            }
+            .nav-links a:not(.nav-btn) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .error-main {
+                padding: 104px 16px 48px;
+            }
+            .error-card {
+                padding: 2.5rem 1.5rem 2rem;
+                border-radius: 20px;
+            }
+            .error-actions {
+                flex-direction: column;
+            }
+            .error-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="nav-container">
+            <a href="/profit-colors/" class="logo">
+                <i class="fas fa-chart-line" aria-hidden="true"></i>
+                <span>ProfitColors</span>
+            </a>
+            <div class="nav-links">
+                <a href="/profit-colors/">Início</a>
+                <a href="https://github.com/rkvasne/profit-colors" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="/profit-colors/app.html" class="nav-btn">Abrir App</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 404 Content -->
+    <main class="error-main">
+        <section class="error-card" aria-labelledby="error-title">
+            <div class="candles-graphic" aria-hidden="true">
+                <span class="candle up" style="height: 20px;"></span>
+                <span class="candle up" style="height: 30px;"></span>
+                <span class="candle down" style="height: 18px;"></span>
+                <span class="candle up" style="height: 34px;"></span>
+                <span class="candle down" style="height: 24px;"></span>
+                <span class="candle down" style="height: 12px;"></span>
+            </div>
+
+            <div>
+                <span class="error-badge">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>Erro 404 · Rota não encontrada</span>
+                </span>
+            </div>
+
+            <div class="error-code">
+                <span class="gradient-text">404</span>
+            </div>
+
+            <h1 id="error-title" class="error-title">Página não encontrada</h1>
+            <p class="error-desc">
+                O endereço acessado não existe ou foi movido. Volte para a página inicial ou abra o conversor de cores do ProfitChart.
+            </p>
+
+            <div class="path-chip" id="pathChip" hidden>
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="requestedPath"></span>
+            </div>
+
+            <div class="error-actions">
+                <a href="/profit-colors/" class="btn btn-primary">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span>Voltar ao Início</span>
+                </a>
+                <a href="/profit-colors/app.html" class="btn btn-secondary">
+                    <i class="fas fa-rocket" aria-hidden="true"></i>
+                    <span>Abrir Conversor</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; <span id="currentYear"></span> ProfitColors v0.1.5. Desenvolvido com 💙 por <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer">Raphael Kvasne</a>.</p>
+    </footer>
+
+    <script>
+        const yearEl = document.getElementById('currentYear');
+        if (yearEl) {
+            yearEl.textContent = String(new Date().getFullYear());
+        }
+
+        const pathEl = document.getElementById('requestedPath');
+        const chipEl = document.getElementById('pathChip');
+        if (pathEl && chipEl && window.location && window.location.pathname) {
+            const path = window.location.pathname;
+            if (path && path !== '/404.html' && !path.endsWith('/404.html')) {
+                pathEl.textContent = path;
+                chipEl.hidden = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

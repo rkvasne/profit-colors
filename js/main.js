@@ -11,7 +11,7 @@ const translations = {
         'nav.home': 'Início',
 
         // Index.html specific
-        'hero.badge': 'Atualização v0.1.4',
+        'hero.badge': 'Atualização v0.1.5',
         'hero.title': 'Customize seu <span class="gradient-text">ProfitChart</span><br>como um Profissional',
         'hero.subtitle': 'Evite tentativa e erro: selecione a cor e gere o código inteiro do Profit rapidamente (RGB, Hex e seletor visual).',
         'hero.cta_primary': 'Abrir Conversor',
@@ -81,7 +81,7 @@ const translations = {
         'nav.home': 'Home',
 
         // Index.html specific
-        'hero.badge': 'Update v0.1.4',
+        'hero.badge': 'Update v0.1.5',
         'hero.title': 'Customize your <span class="gradient-text">ProfitChart</span><br>like a Pro',
         'hero.subtitle': 'Avoid trial and error: select the color and generate the full Profit code quickly (RGB, Hex and visual picker).',
         'hero.cta_primary': 'Open Converter',
