@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-04
 wave: 2
 prompt: "08"
@@ -61,12 +61,12 @@ Há quatro falhas pontuais de robustez e internacionalização no fluxo comparti
 
 ## Checklist
 
-- [ ] Encapsular leitura e escrita de `profit_lang` em `js/main.js:159,163` com `try/catch` e fallback em memória.
-- [ ] Atualizar `copyToClipboard` (`js/main.js:184-196`) com verificação de `navigator.clipboard?.writeText` / `window.isSecureContext`, fallback seguro e tratamento de erro traduzido.
-- [ ] Substituir o literal `'Código Profit Copiado!'` (`js/app.js:492`) por chave i18n válida definida em `pt-BR` e `en` em `js/main.js` (e verificar demais chamadas a `showCopyMessage`, como erro de persistência do histórico).
-- [ ] Refatorar atualização de `#result` (`js/app.js:64-68`) para preservar `<span data-i18n="result.profit">` (`app.html:109`) e atualizar apenas o valor em `<strong>`.
-- [ ] Validar troca de idioma antes e depois de alterar cores, cópia via preview/resultado e comportamento simulando `localStorage` indisponível e `navigator.clipboard = undefined`.
+- [x] Encapsular leitura e escrita de `profit_lang` em `js/main.js:159,163` com `try/catch` e fallback em memória.
+- [x] Atualizar `copyToClipboard` (`js/main.js:184-196`) com verificação de `navigator.clipboard?.writeText` / `window.isSecureContext`, fallback seguro e tratamento de erro traduzido.
+- [x] Substituir o literal `'Código Profit Copiado!'` (`js/app.js:492`) por chave i18n válida definida em `pt-BR` e `en` em `js/main.js` (e verificar demais chamadas a `showCopyMessage`, como erro de persistência do histórico).
+- [x] Refatorar atualização de `#result` (`js/app.js:64-68`) para preservar `<span data-i18n="result.profit">` (`app.html:109`) e atualizar apenas o valor em `<strong>`.
+- [ ] Validar troca de idioma antes e depois de alterar cores, cópia via preview/resultado e comportamento simulando `localStorage` indisponível e `navigator.clipboard = undefined`. *(Validação manual no navegador segue `não verificado`.)*
 
 ## Pendências
 
-- Coordenar a atualização do markup de `#result` com a `T-02` caso o campo editável de código Profit compartilhe o mesmo bloco visual em `app.html:109-111`.
+- Validação manual no navegador da troca de idioma após alterar cores e da simulação de `localStorage` bloqueado / `navigator.clipboard = undefined`.

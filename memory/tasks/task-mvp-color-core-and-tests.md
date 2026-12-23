@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-01
 wave: 1
 prompt: "08"
@@ -70,16 +70,16 @@ Esta task estabelece a fundação técnica da Onda 1:
 
 ## Checklist
 
-- [ ] Criar módulo ES Module puro de domínio de cores (`js/color-core.js`) sem dependência de DOM/globais.
-- [ ] Implementar e exportar `rgbToProfitCode`, `profitCodeToRgb` (`[0..16777215]`), `hexToRgb`, `rgbToHex`, `hsvToRgb`, `rgbToHsv` e validadores/sanitizadores de canal e histórico.
-- [ ] Unificar `createProfitTile` (`js/app.js:188-206`) e `createColorTile` (`js/app.js:257-275`) em um único helper reutilizável.
-- [ ] Migrar carregamento dos scripts de `app.html` (e `js/app.js`/`js/main.js` conforme necessário) para ES Modules nativos, removendo globais desnecessários (`window.loadColor`, `window.copyColorFromPreview` e handlers inline correspondentes).
-- [ ] Aplicar validação de faixa `[0..255]` nas conversões, em `getStoredHistory` e no carregamento de cores (`loadColor`).
-- [ ] Criar suíte de testes unitários com `node --test` cobrindo casos válidos, fronteiras (`0`, `255`, `16777215`), round-trip e entradas inválidas.
-- [ ] Criar workflow `.github/workflows/ci.yml` executando `node --test`.
-- [ ] Executar `node --test` localmente e validar abertura estática de `index.html` e `app.html` em servidor local HTTP sem erros de console/CORS.
+- [x] Criar módulo ES Module puro de domínio de cores (`js/color-core.js`) sem dependência de DOM/globais.
+- [x] Implementar e exportar `rgbToProfitCode`, `profitCodeToRgb` (`[0..16777215]`), `hexToRgb`, `rgbToHex`, `hsvToRgb`, `rgbToHsv` e validadores/sanitizadores de canal e histórico.
+- [x] Unificar `createProfitTile` (`js/app.js:188-206`) e `createColorTile` (`js/app.js:257-275`) em um único helper reutilizável.
+- [x] Migrar carregamento dos scripts de `app.html` (e `js/app.js`/`js/main.js` conforme necessário) para ES Modules nativos, removendo globais desnecessários (`window.loadColor`, `window.copyColorFromPreview` e handlers inline correspondentes).
+- [x] Aplicar validação de faixa `[0..255]` nas conversões, em `getStoredHistory` e no carregamento de cores (`loadColor`).
+- [x] Criar suíte de testes unitários com `node --test` cobrindo casos válidos, fronteiras (`0`, `255`, `16777215`), round-trip e entradas inválidas.
+- [x] Criar workflow `.github/workflows/ci.yml` executando `node --test`.
+- [ ] Executar `node --test` localmente e validar abertura estática de `index.html` e `app.html` em servidor local HTTP sem erros de console/CORS. *(Nota: `node --test` passou 22/22; abertura em navegador com servidor HTTP local segue `não verificado`.)*
 
 ## Pendências
 
-- Verificar se `package.json` minimalista (apenas `"type": "module"` e script `"test": "node --test"`) ou extensão `.mjs` é preferível para manter compatibilidade simultânea entre `node --test` e GitHub Pages estático (sem bundler).
-- Confirmar no momento da execução que `index.html` continua funcionando normalmente caso `js/main.js` também passe a ser carregado como `type="module"`.
+- Validação manual em navegador via servidor HTTP local (ex.: `python -m http.server 8000`) de `index.html` e `app.html` sem erros de console/CORS (ES Modules).
+- Decisão fechada nesta rodada: adotado `package.json` minimalista (`"type": "module"`, zero dependências, sem bundler) para compatibilidade nativa entre `node --test` e arquivos `.js` no GitHub Pages.

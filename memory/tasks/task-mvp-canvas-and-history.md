@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-03
 wave: 2
 prompt: "08"
@@ -64,14 +64,14 @@ O seletor visual (`#colorPicker` e `#huePicker`) e o histórico recente (`#color
 
 ## Checklist
 
-- [ ] Criar helper puro de conversão de coordenadas cliente → canvas com escala e clamp (`[0, max - 1]`) e cobrir com testes em `node --test`.
-- [ ] Atualizar `pickHue` e `pickColor` (`js/app.js:344-362`) para usar o helper de coordenadas e atualizar `currentColor` + UI continuamente ao alterar o matiz.
-- [ ] Substituir listeners `mousedown`/`mousemove`/`mouseup` (`js/app.js:399-404`) por Pointer Events com `setPointerCapture`/`releasePointerCapture`.
-- [ ] Adicionar `touch-action: none` (e `user-select: none` se aplicável) aos canvas do seletor em `css/app.css:178-186`.
-- [ ] Corrigir `renderStoredHistory` (`js/app.js:150-156`) para renderizar os itens persistidos preservando a ordem mais-recente-primeiro no DOM.
-- [ ] Unificar carregamento de cor (`loadColor`) usando `rgbToHsv`/`hsvToRgb` para redesenhar `#colorPicker` com o matiz puro, e reutilizá-lo no clique de itens do histórico (`js/app.js:87-90`).
-- [ ] Validar em desktop e emulação mobile (DevTools touch) o arraste nos canvas, reload do histórico e clique em itens salvos.
+- [x] Criar helper puro de conversão de coordenadas cliente → canvas com escala e clamp (`[0, max - 1]`) e cobrir com testes em `node --test`.
+- [x] Atualizar `pickHue` e `pickColor` (`js/app.js:344-362`) para usar o helper de coordenadas e atualizar `currentColor` + UI continuamente ao alterar o matiz.
+- [x] Substituir listeners `mousedown`/`mousemove`/`mouseup` (`js/app.js:399-404`) por Pointer Events com `setPointerCapture`/`releasePointerCapture`.
+- [x] Adicionar `touch-action: none` (e `user-select: none` se aplicável) aos canvas do seletor em `css/app.css:178-186`.
+- [x] Corrigir `renderStoredHistory` (`js/app.js:150-156`) para renderizar os itens persistidos preservando a ordem mais-recente-primeiro no DOM.
+- [x] Unificar carregamento de cor (`loadColor`) usando `rgbToHsv`/`hsvToRgb` para redesenhar `#colorPicker` com o matiz puro, e reutilizá-lo no clique de itens do histórico (`js/app.js:87-90`).
+- [ ] Validar em desktop e emulação mobile (DevTools touch) o arraste nos canvas, reload do histórico e clique em itens salvos. *(Nota: testes unitários passaram 29/29; validação interativa em navegador/touch segue `não verificado`.)*
 
 ## Pendências
 
-- Avaliar durante a implementação se deve ser desenhado/atualizado um marcador visual simples (indicador de posição S/V e Hue) ou manter apenas a correção funcional de coordenadas/cor para não ampliar o escopo visual desta task.
+- Validação manual em desktop e emulação touch (DevTools) do arraste em `#colorPicker`/`#huePicker`, reload do histórico e clique em itens salvos.

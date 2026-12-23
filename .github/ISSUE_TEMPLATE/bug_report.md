@@ -26,7 +26,7 @@ Se aplicável, adicione screenshots para ajudar a explicar o problema.
 - OS: [ex. Windows 11, macOS]
 - Navegador: [ex. Chrome, Edge]
 - Versão do navegador: [ex. 131]
-- Versão do ProfitColors: [ex. v0.1.5]
+- Versão do ProfitColors: [ex. v0.2.0]
 
 **Contexto adicional**
 Adicione qualquer outro contexto sobre o problema aqui.

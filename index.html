@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProfitColors v0.1.5 - Kvasne.com</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>ProfitColors v0.2.0 - Kvasne.com</title>
     <meta name="description" content="Ferramenta profissional para traders personalizarem o ProfitChart. Converta RGB e Hex para o código nativo da Nelogica com precisão e rapidez.">
     <meta name="keywords" content="ProfitChart, Nelogica, Trading, Cores, Setup, Layout, Day Trade, RGB, Hex">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
@@ -13,8 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
     <!-- Styles -->
     <link rel="stylesheet" href="css/style.css">
@@ -45,8 +45,8 @@
         <canvas id="chart-bg"></canvas>
 
         <div class="hero-content">
-            <div class="version-badge" data-i18n="hero.badge">Atualização v0.1.5</div>
-            <h1 data-i18n="hero.title">Customize seu <span class="gradient-text">ProfitChart</span><br>como um Profissional</h1>
+            <div class="version-badge" data-i18n="hero.badge">Atualização v0.2.0</div>
+            <h1><span data-i18n="hero.title_prefix">Customize seu</span> <span class="gradient-text">ProfitChart</span><br><span data-i18n="hero.title_suffix">como um Profissional</span></h1>
             <p data-i18n="hero.subtitle">Evite tentativa e erro: selecione a cor e gere o código inteiro do Profit rapidamente (RGB, Hex e seletor visual).</p>
             
             <div class="cta-group">
@@ -70,7 +70,7 @@
             <div class="feature-card">
                 <div class="feature-icon"><i class="fas fa-sync-alt"></i></div>
                 <h3 data-i18n="features.card1.title">Conversão Bidirecional</h3>
-                <p data-i18n="features.card1.desc">Digite RGB/Hex ou use o seletor. Copie o código inteiro pronto para colar no Profit.</p>
+                <p data-i18n="features.card1.desc">Converta nos dois sentidos entre RGB, Hex, RGB String e o código inteiro do ProfitChart (0–16777215) ou use o seletor visual.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon"><i class="fas fa-history"></i></div>
@@ -97,7 +97,7 @@
             <p class="section-subtitle" data-i18n="faq.subtitle">Dúvidas comuns sobre o uso da ferramenta</p>
         </div>
         <div class="faq-container">
-            <div class="faq-item">
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
                 <div class="faq-question">
                     <span data-i18n="faq.q1">Preciso instalar algo?</span>
                     <i class="fas fa-chevron-down faq-icon"></i>
@@ -106,16 +106,16 @@
                     Não. É só abrir e usar no navegador.
                 </div>
             </div>
-            <div class="faq-item">
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
                 <div class="faq-question">
                     <span data-i18n="faq.q2">Funciona offline?</span>
                     <i class="fas fa-chevron-down faq-icon"></i>
                 </div>
                 <div class="faq-answer" data-i18n="faq.a2">
-                    Sim, depois de carregar uma vez, tende a funcionar sem internet (depende do cache do navegador).
+                    O aplicativo roda 100% no navegador, mas não possui Service Worker offline — fontes (Google Fonts) e ícones (Font Awesome) dependem de conexão ou do cache HTTP do navegador.
                 </div>
             </div>
-            <div class="faq-item">
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
                 <div class="faq-question">
                     <span data-i18n="faq.q3">Funciona em qualquer versão do ProfitChart?</span>
                     <i class="fas fa-chevron-down faq-icon"></i>
@@ -124,16 +124,16 @@
                     Sim. O código gerado é o valor inteiro usado pelo ProfitChart para cores.
                 </div>
             </div>
-            <div class="faq-item">
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
                 <div class="faq-question">
                     <span data-i18n="faq.q4">O que fica salvo?</span>
                     <i class="fas fa-chevron-down faq-icon"></i>
                 </div>
                 <div class="faq-answer" data-i18n="faq.a4">
-                    Apenas o histórico de cores no seu navegador. Nada é enviado para servidores.
+                    Apenas o histórico de cores (colorHistory) e sua preferência de idioma (profit_lang) no localStorage do navegador. Nada é enviado para servidores.
                 </div>
             </div>
-            <div class="faq-item">
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
                 <div class="faq-question">
                     <span data-i18n="faq.q5">O ProfitColors é gratuito?</span>
                     <i class="fas fa-chevron-down faq-icon"></i>
@@ -155,8 +155,8 @@
                 <span class="dev-label">Developer</span>
                 <h2 class="dev-name">Raphael Kvasne</h2>
                 <h3 class="dev-role" data-i18n="dev.role">Full Stack Developer & Trader</h3>
-                <p class="dev-bio" data-i18n="dev.bio">
-                    Especialista em criar ferramentas que unem produtividade e design. Criador do <strong>ProfitColors</strong>, <strong>Dahora App</strong> e <strong>Taskvasne</strong>. Focado em simplicidade e usabilidade.
+                <p class="dev-bio">
+                    <span data-i18n="dev.bio_prefix">Especialista em criar ferramentas que unem produtividade e design. Criador do</span> <strong>ProfitColors</strong>, <strong>Dahora App</strong> <span data-i18n="dev.bio_and">e</span> <strong>Taskvasne</strong>. <span data-i18n="dev.bio_suffix">Focado em simplicidade e usabilidade.</span>
                 </p>
                 <div class="dev-socials">
                     <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="Website">
@@ -175,13 +175,13 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; <span id="currentYear"></span> ProfitColors v0.1.5. <span data-i18n="footer.developed_by">Desenvolvido com 💙 por</span> <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer">Raphael Kvasne</a>.</p>
+        <p>&copy; <span id="currentYear"></span> ProfitColors v0.2.0. <span data-i18n="footer.developed_by">Desenvolvido com 💙 por</span> <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer">Raphael Kvasne</a>.</p>
         <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.7;" data-i18n="footer.privacy">Sem login. Sem telemetria. Seus dados ficam no seu navegador.</p>
         <p style="font-size: 0.8rem; margin-top: 1rem; opacity: 0.5;" data-i18n="footer.disclaimer">Este projeto não possui afiliação oficial com a Nelogica.</p>
     </footer>
 
     <!-- Scripts -->
     <script src="js/chart-bg.js"></script>
-    <script src="js/main.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

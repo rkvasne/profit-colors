@@ -1,5 +1,5 @@
 ---
-status: pending
+status: complete
 id: T-07
 wave: 4
 prompt: "17"
@@ -46,12 +46,12 @@ Esta tarefa realiza o fechamento documental e de copy do MVP após a conclusão 
 
 ## Checklist
 
-- [ ] Atualizar copy do FAQ em `index.html:111-116,129-134` (e traduções correspondentes em `js/main.js`, se aplicável) sobre modo offline e `profit_lang` (`F-17`)
-- [ ] Alinhar informações de armazenamento local e comportamento real em `README.md` (`README.md:168-171`)
-- [ ] Sincronizar `docs/arquitetura.md` com as alterações finais do MVP
-- [ ] Atualizar `docs/decisoes.md` refletindo a conclusão do ADR-006 e demais decisões vigentes do MVP
-- [ ] Revisar consistência cruzada entre landing, `README.md` e `docs/`
+- [x] Atualizar copy do FAQ em `index.html:111-116,129-134` (e traduções correspondentes em `js/main.js`, se aplicável) sobre modo offline e `profit_lang` (`F-17`)
+- [x] Alinhar informações de armazenamento local e comportamento real em `README.md` (`README.md:168-171`)
+- [x] Sincronizar `docs/arquitetura.md` com as alterações finais do MVP
+- [x] Atualizar `docs/decisoes.md` refletindo a conclusão do ADR-006 e demais decisões vigentes do MVP
+- [x] Revisar consistência cruzada entre landing, `README.md` e `docs/`
 
 ## Pendências
 
-- Aguardar conclusão das tasks bloqueadoras `T-02`, `T-03`, `T-04`, `T-05` e `T-06` para executar a sincronização final com base no estado definitivo do MVP.
+Nenhuma.

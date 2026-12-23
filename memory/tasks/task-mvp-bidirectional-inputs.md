@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-02
 wave: 2
 prompt: "08"
@@ -70,15 +70,15 @@ Esta task depende do módulo puro extraído na `T-01` (especialmente `profitCode
 
 ## Checklist
 
-- [ ] Adicionar parser puro de string RGB (`parseRgbString`) e suporte a Hex de 3 dígitos em `hexToRgb` no módulo `js/color-core.js`, com testes em `node --test`.
-- [ ] Adicionar campo/controle editável de código Profit inteiro em `app.html` (com rótulo i18n em `pt-BR` e `en`) conectado a `profitCodeToRgb`.
-- [ ] Registrar listener de entrada e normalização no `blur` para `#rgbSingle`.
-- [ ] Refatorar `updateUI()` e `handleInputUpdate()` para não sobrescrever o input atualmente em foco durante a digitação, normalizando no `blur`/`change`.
-- [ ] Adicionar indicação visual e acessível (`aria-invalid`) para entradas inválidas em Hex, `#rgbSingle`, RGB e código Profit.
-- [ ] Alinhar comportamento e textos i18n do atalho `Esc` e aplicar guarda `document.activeElement?.blur?.()`.
-- [ ] Validar fluxo completo no navegador (digitação parcial, colagem, valores fora de faixa, `Esc` com e sem foco em input) e rodar `node --test`.
+- [x] Adicionar parser puro de string RGB (`parseRgbString`) e suporte a Hex de 3 dígitos em `hexToRgb` no módulo `js/color-core.js`, com testes em `node --test`.
+- [x] Adicionar campo/controle editável de código Profit inteiro em `app.html` (com rótulo i18n em `pt-BR` e `en`) conectado a `profitCodeToRgb`.
+- [x] Registrar listener de entrada e normalização no `blur` para `#rgbSingle`.
+- [x] Refatorar `updateUI()` e `handleInputUpdate()` para não sobrescrever o input atualmente em foco durante a digitação, normalizando no `blur`/`change`.
+- [x] Adicionar indicação visual e acessível (`aria-invalid`) para entradas inválidas em Hex, `#rgbSingle`, RGB e código Profit.
+- [x] Alinhar comportamento e textos i18n do atalho `Esc` e aplicar guarda `document.activeElement?.blur?.()`.
+- [ ] Validar fluxo completo no navegador (digitação parcial, colagem, valores fora de faixa, `Esc` com e sem foco em input) e rodar `node --test`. *(Nota: `node --test` passou 29/29; validação interativa no navegador segue `não verificado`.)*
 
 ## Pendências
 
-- Decidir na implementação do `Esc` se o comportamento padrão será resetar a cor para `#000000` (honrando o texto atual "Resetar" / "Limpar/Resetar") + desfocar + fechar tooltip, ou alterar os textos i18n para refletir apenas "Fechar / Desfocar".
-- Definir o posicionamento exato do input de código Profit em `app.html` preservando o clique rápido de cópia em `#result` e o layout responsivo mobile.
+- Validação manual interativa no navegador para digitação parcial, colagem, valores inválidos e atalho `Esc`.
+- Decisões fechadas nesta rodada: `Esc` reseta a cor para `#000000` + fecha tooltip + `activeElement?.blur?.()`; `#profitCodeInput` adicionado em `.input-section` preservando clique rápido em `#result`.

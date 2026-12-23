@@ -7,10 +7,36 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-22
+
 ### Adicionado
 
 - Especificação do MVP (`memory/tasks/spec-mvp-profit-colors.md`), 7 tasks priorizadas em 4 ondas (`T-01`..`T-07`) e backlog pós-MVP/descartes (`memory/tasks/backlog-pos-mvp.md`) a partir da auditoria completa do repositório.
 - Decisões arquiteturais `ADR-007` (núcleo puro em ES Modules + `node --test` e CI sem bundler) e `ADR-008` (conversão bidirecional `ProfitCode ↔ RGB/Hex`) em `docs/decisoes.md`.
+- Núcleo puro em ES Modules (`js/color-core.js`), `package.json` (`"type": "module"`, zero dependências), suíte unitária em `tests/color-core.test.js` (`node --test`) e workflow de CI em `.github/workflows/ci.yml` (`node --check` + `node --test`) (`T-01`).
+- Conversão bidirecional `ProfitCode ↔ RGB/Hex` com campo `#profitCodeInput`, parser interativo em `#rgbSingle`, suporte a Hex de 3 e 6 dígitos com validação via `aria-invalid` e atalho `Esc` consistente (`T-02`).
+- Navegação mobile (`<= 768px`) com acesso preservado a `#lang-toggle` e "Abrir App", paletas responsivas em 12/6/4 colunas e acessibilidade por teclado (`Tab`, `Enter`, `Space` e `:focus-visible`) (`T-05`).
+- Script externo `js/404.js` para `404.html` e política `<meta http-equiv="Content-Security-Policy">` com `script-src 'self'` em `index.html`, `app.html` e `404.html` (`T-06`).
+
+### Alterado
+
+- Inputs R/G/B ajustados para edição não-destrutiva durante a digitação (`T-02`).
+- Seletor Canvas 2D migrado para Pointer Events unificados (mouse e touch) com `clientToCanvasCoords`, *clamp* nas bordas e `touch-action: none` (`T-03`).
+- Alinhamento do FAQ (`index.html` e `js/main.js`) e da documentação (`README.md`, `docs/arquitetura.md` e `docs/decisoes.md`) às entregas do MVP (`T-07`).
+
+### Corrigido
+
+- Ordem do histórico de cores no reload (mais recente primeiro) e sincronização do matiz puro em `loadColor` ao restaurar uma cor (`T-03`).
+- Resiliência de `localStorage` com `try/catch`, `copyToClipboard` com guarda de contexto seguro e fallback legado, chaves i18n nas mensagens de cópia, preservação de `data-i18n` em `#result` e correção de timer em `showCopyMessage` (`T-04`).
+
+### Segurança
+
+- Fechamento integral do `ADR-006`: `0` usos de `innerHTML`, validação de idioma por *allowlist* (`resolveLanguage`), remoção de handlers e scripts inline (`js/404.js`) e aplicação de `<meta http-equiv="Content-Security-Policy">` com `script-src 'self'` (`T-06`).
+
+### Aprendizado da release
+
+- **Fato observado:** a revisão formal independente pós-implementação capturou bugs reais como ausência de `:focus-visible` no accordion, coerção implícita em `clientToCanvasCoords`, timer concorrente em `showCopyMessage` e drift em `CHANGELOG.md`/âncoras; os testes nativos com `node --test` eliminaram regressões no núcleo puro sem adicionar bundler.
+- **Opinião/ação futura:** manter o ciclo multiagente com revisão independente antes de todo checkpoint e executar validação manual em navegador via servidor HTTP local.
 
 ## [0.1.5] - 2026-12-22
 
@@ -96,7 +122,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Compatibilidade cross-browser da propriedade `background-clip`.
 
-[Não lançado]: https://github.com/rkvasne/profit-colors/compare/v0.1.5...HEAD
+[Não lançado]: https://github.com/rkvasne/profit-colors/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/rkvasne/profit-colors/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/rkvasne/profit-colors/compare/d5fa97e...v0.1.5
 [0.1.4]: https://github.com/rkvasne/profit-colors/compare/35dbf6b...d5fa97e
 [0.1.3]: https://github.com/rkvasne/profit-colors/compare/cb3947d...35dbf6b

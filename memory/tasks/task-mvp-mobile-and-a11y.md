@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-05
 wave: 3
 prompt: "08"
@@ -47,12 +47,12 @@ Esta tarefa resolve três lacunas de responsividade e acessibilidade identificad
 
 ## Checklist
 
-- [ ] Ajustar estilos e estrutura de navegação mobile em `css/style.css`, `index.html` e `app.html` para expor `#lang-toggle` e "Abrir App" em `<= 768px` (`F-14`)
-- [ ] Adicionar breakpoints responsivos nas grades de paletas (`repeat(12, ...)`) em `css/app.css` (`F-15`)
-- [ ] Melhorar affordance interativa em `#colorPreview` e `#result` (`F-18`)
-- [ ] Garantir semântica/foco/acionamento por teclado (`Enter`/`Space` e `:focus-visible`) em `.faq-item`, `.history-item`, `.color-item-std` e `#result` (`F-18`)
-- [ ] Validar em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa apenas por teclado
+- [x] Ajustar estilos e estrutura de navegação mobile em `css/style.css`, `index.html` e `app.html` para expor `#lang-toggle` e "Abrir App" em `<= 768px` (`F-14`)
+- [x] Adicionar breakpoints responsivos nas grades de paletas (`repeat(12, ...)`) em `css/app.css` (`F-15`)
+- [x] Melhorar affordance interativa em `#colorPreview` e `#result` (`F-18`)
+- [x] Garantir semântica/foco/acionamento por teclado (`Enter`/`Space` e `:focus-visible`) em `.faq-item`, `.history-item`, `.color-item-std` e `#result` (`F-18`)
+- [ ] Validar em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa apenas por teclado *(Validação visual/interativa no navegador segue `não verificado`.)*
 
 ## Pendências
 
-- Aguardar conclusão das tasks bloqueadoras `T-02` e `T-03` antes da execução.
+- Validação manual no navegador em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa por teclado (`Tab`, `Enter`, `Space`).

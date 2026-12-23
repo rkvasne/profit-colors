@@ -6,12 +6,12 @@ Este documento registra as principais decisões arquiteturais observadas no repo
 
 ## ADR-001: Aplicação estática em HTML/CSS/JS Vanilla sem framework nem build system
 
-- **Status:** Aceito
+- **Status:** Aceito (evoluído pelo ADR-007)
 - **Contexto:** O ProfitColors é uma ferramenta focada em conversão rápida de cores para traders que utilizam o ProfitChart. A adoção de frameworks SPA, bundlers ou backend adicionaria custo de manutenção, dependências de runtime e complexidade de deploy desproporcionais ao escopo.
-- **Decisão:** Construir a aplicação integralmente em HTML5, CSS3 e JavaScript Vanilla (`index.html`, `app.html`, `404.html`, `css/*.css`, `js/*.js`), sem `package.json`, sem bundler e sem servidor de aplicação, pronta para servir diretamente no GitHub Pages.
+- **Decisão:** Construir a aplicação integralmente em HTML5, CSS3 e JavaScript Vanilla (`index.html`, `app.html`, `404.html`, `css/*.css`, `js/*.js`), sem bundler e sem servidor de aplicação, pronta para servir diretamente no GitHub Pages. *(Nota de evolução — ADR-007: foi adicionado um `package.json` minimalista com `"type": "module"` e zero dependências apenas para viabilizar testes nativos via `node --test` e CI, preservando a ausência de bundler e de etapa de build.)*
 - **Consequências:**
   - *Positivas:* zero etapa de build, deploy trivial em hospedagem estática, carregamento direto no navegador e baixa superfície de dependências.
-  - *Negativas:* ausência de empacotamento/minificação automatizada, sem verificação de tipos em tempo de compilação e sem infraestrutura pronta para testes automatizados ou CI/CD.
+  - *Negativas:* ausência de empacotamento/minificação automatizada e sem verificação de tipos em tempo de compilação (a lacuna original de testes automatizados e CI foi endereçada no ADR-007).
 
 ---
 
@@ -30,45 +30,47 @@ Este documento registra as principais decisões arquiteturais observadas no repo
 
 - **Status:** Aceito
 - **Contexto:** O usuário precisa manter suas últimas cores copiadas e sua preferência de idioma entre sessões, sem exigir cadastro, autenticação ou envio de dados a servidores externos.
-- **Decisão:** Persistir o estado exclusivamente no `localStorage` do navegador utilizando duas chaves: `colorHistory` (até 12 objetos `{ r, g, b, code }` validados com `Number.isFinite` em `js/app.js`) e `profit_lang` (`'pt-BR'` ou `'en'` em `js/main.js`), sem backend, sem cookies próprios e sem telemetria.
+- **Decisão:** Persistir o estado exclusivamente no `localStorage` do navegador utilizando duas chaves protegidas por `try/catch`: `colorHistory` (até 12 objetos `{ r, g, b, code }` sanitizados via `sanitizeHistoryList` / `sanitizeHistoryItem` em `js/color-core.js`, chamados por `getStoredHistory()` em `js/app.js`) e `profit_lang` (`'pt-BR'` ou `'en'`, validado por `resolveLanguage` em `js/color-core.js` e persistido em `js/main.js`), sem backend, sem cookies próprios e sem telemetria.
 - **Consequências:**
   - *Positivas:* privacidade por padrão (dados permanecem locais), latência zero de leitura/escrita e custo zero de infraestrutura.
   - *Negativas:* o histórico e o idioma não são sincronizados entre dispositivos ou navegadores distintos e são perdidos caso o usuário limpe os dados do site.
 
 ---
 
-## ADR-004: Fórmula de conversão RGB para inteiro ProfitChart e paletas em grade de 12 colunas
+## ADR-004: Fórmula de conversão RGB para inteiro ProfitChart e paletas em grade responsiva (12/6/4 colunas)
 
-- **Status:** Aceito (commits `b40f94e`, `e312d19`)
+- **Status:** Aceito (commits `b40f94e`, `e312d19`; conversão evoluída no ADR-008)
 - **Contexto:** O ProfitChart utiliza representação inteira de cor compatível com o formato BGR de 24 bits (Delphi/Windows `TColor`). Além da seleção livre, usuários precisam de acesso rápido às cores padrão da plataforma e a uma tabela de cores organizada visualmente.
-- **Decisão:** Adotar a fórmula `ProfitCode = R + (G * 256) + (B * 65536)` em `rgbToProfitCode(r, g, b)` (`js/app.js`) e padronizar os blocos de cores padrão (`initProfitDefaults`), tabela de cores (`initColorTable`) e histórico (`colorHistory`, limite de 12 itens) em grades alinhadas a 12 colunas (`css/app.css`).
+- **Decisão:** Adotar a fórmula `ProfitCode = R + (G * 256) + (B * 65536)` em `rgbToProfitCode(r, g, b)` (atualmente em `js/color-core.js`), organizar os blocos de cores padrão (`initProfitDefaults`) e a tabela de cores (`initColorTable`) em grade responsiva de **12/6/4 colunas** conforme breakpoint (`css/app.css`), e renderizar o histórico (`colorHistory`, limite de 12 itens) em `.history-grid` com `grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))`. A conversão inicialmente unidirecional foi evoluída para conversão bidirecional completa no **ADR-008**.
 - **Consequências:**
-  - *Positivas:* cálculo determinístico, imediato e sem dependências externas; interface consistente entre paletas pré-definidas e histórico recente.
-  - *Negativas:* o fluxo atual é unidirecional (RGB/Hex → ProfitChart), não havendo conversão inversa implementada; a validação direta do código gerado no software ProfitChart da Nelogica permanece `não verificado` neste repositório.
+  - *Positivas:* cálculo determinístico, imediato e sem dependências externas; adaptação responsiva das paletas em desktop, tablet e mobile, com histórico fluido via `auto-fill`.
+  - *Negativas:* a validação direta dos códigos gerados/decodificados no software ProfitChart da Nelogica permanece `não verificado` neste repositório.
 
 ---
 
-## ADR-005: Página `404.html` 100% autocontida para publicação em subcaminho do GitHub Pages (`/profit-colors/`)
+## ADR-005: Página `404.html` autocontida para publicação em subcaminho do GitHub Pages (`/profit-colors/`)
 
-- **Status:** Aceito (v0.1.5)
+- **Status:** Aceito (v0.1.5; atualizado na T-06 para compatibilidade com CSP)
 - **Contexto:** No GitHub Pages, o projeto é publicado sob o subcaminho `/profit-colors/`. Quando um usuário acessa uma rota inexistente e aninhada (ex.: `/profit-colors/a/b/c`), caminhos relativos para `css/style.css` ou `index.html` falhariam ao resolver recursos locais.
-- **Decisão:** Criar `404.html` como página autocontida com CSS e JS inline e links apontando explicitamente para o subcaminho `/profit-colors/` (mantendo apenas o carregamento externo de Font Awesome com SRI e Google Fonts `Inter`).
+- **Decisão:** Manter `404.html` com CSS inline e links apontando explicitamente para o subcaminho `/profit-colors/` (mantendo o carregamento externo de Font Awesome com SRI e Google Fonts `Inter`), mas extrair o script inline original para o arquivo externo `js/404.js`, carregado via `<script src="/profit-colors/js/404.js" defer>`, garantindo compatibilidade com a CSP estrita (`script-src 'self'`) adotada no ADR-006.
 - **Consequências:**
-  - *Positivas:* renderização íntegra e navegação de retorno funcional em qualquer profundidade de URL quebrada no GitHub Pages.
-  - *Negativas:* duplicação de tokens de estilo e estrutura de layout em relação a `css/style.css`.
+  - *Positivas:* renderização íntegra e navegação de retorno funcional em qualquer profundidade de URL quebrada no GitHub Pages, sem necessidade de `'unsafe-inline'` em `script-src`.
+  - *Negativas:* duplicação de tokens de estilo e estrutura de layout em relação a `css/style.css`, e dependência do caminho absoluto `/profit-colors/js/404.js` sob o subcaminho publicado.
 
 ---
 
-## ADR-006: Endurecimento client-side com SRI no Font Awesome e `rel="noopener noreferrer"`
+## ADR-006: Endurecimento client-side com SRI, DOM seguro e CSP estrita (`script-src 'self'`)
 
-- **Status:** Parcial / Em aberto
-- **Contexto:** Como aplicação estática que carrega ativos de CDNs externas e abre links em novas abas, o projeto precisa reduzir riscos de comprometimento de recursos externos (*supply chain* em CDN) e *reverse tabnabbing*, além de manter consistência básica de segurança no DOM e nos metadados.
-- **Decisão:** Aplicar Subresource Integrity (`integrity="sha512-..."`), `crossorigin="anonymous"` e `referrerpolicy="no-referrer"` no CSS do Font Awesome 6.4.2 (`cdnjs`), garantir `rel="noopener noreferrer"` em todos os links `target="_blank"`, e registrar explicitamente os débitos técnicos de segurança e consistência ainda abertos.
+- **Status:** Aceito / Concluído
+- **Contexto:** Como aplicação estática que carrega ativos de CDNs externas e abre links em novas abas, o projeto precisa reduzir riscos de comprometimento de recursos externos (*supply chain* em CDN), *reverse tabnabbing*, injeção via DOM e execução de scripts não autorizados.
+- **Decisão:** Aplicar Subresource Integrity (`integrity="sha512-..."`), `crossorigin="anonymous"` e `referrerpolicy="no-referrer"` no CSS do Font Awesome 6.4.2 (`cdnjs`), garantir `rel="noopener noreferrer"` em todos os links `target="_blank"`, eliminar qualquer uso de `innerHTML` e de handlers/scripts inline, validar o idioma em lista fechada (`resolveLanguage`) e publicar `<meta http-equiv="Content-Security-Policy">` com `script-src 'self'` em todas as páginas (`index.html`, `app.html` e `404.html`).
 - **Consequências:**
-  - *Positivas:* proteção contra adulteração do stylesheet do Font Awesome servido via CDN e prevenção de acesso à `window.opener` em links externos.
-  - *Débitos técnicos abertos (não resolvidos no código atual):*
-    - `js/main.js:162` ainda usa `element.innerHTML = translations[lang][key]` para aplicar traduções estáticas.
-    - Ausência de `Content-Security-Policy` (CSP) e presença de handlers inline (`onclick` em `app.html`, `onload` no preload de fontes em `index.html`, `app.html` e `404.html`).
+  - *Positivas:* proteção contra adulteração do stylesheet do Font Awesome servido via CDN, prevenção de acesso à `window.opener` em links externos e mitigação de XSS via DOM seguro + CSP estrita (`script-src 'self'`).
+  - *Fechamento dos débitos na `T-06`:*
+    - `innerHTML` eliminado em `js/main.js` (traduções aplicadas exclusivamente via `textContent`).
+    - Validação de idioma centralizada em `resolveLanguage` (`js/color-core.js`) com persistência protegida por `try/catch`.
+    - Remoção completa de handlers inline (`onclick` em `app.html`, `onload` no carregamento de fontes) e extração do script inline de `404.html` para `js/404.js` (`defer`).
+    - Adição de `<meta http-equiv="Content-Security-Policy">` com `script-src 'self'`, `object-src 'none'`, `base-uri 'self'` e `form-action 'self'` em `index.html`, `app.html` e `404.html`.
 
 ---
 

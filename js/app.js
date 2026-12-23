@@ -2,7 +2,24 @@
  * Lógica da Aplicação ProfitColors
  */
 
+import {
+    rgbToProfitCode,
+    profitCodeToRgb,
+    hexToRgb,
+    rgbToHex,
+    hsvToRgb,
+    rgbToHsv,
+    parseRgbString,
+    clientToCanvasCoords,
+    normalizeRgb,
+    sanitizeHistoryList,
+    MAX_HISTORY_ITEMS,
+} from './color-core.js';
+import { copyToClipboard, showCopyMessage, t } from './main.js';
+
 // Elementos DOM
+const profitCodeInput = document.getElementById('profitCodeInput');
+const profitCodeValue = document.getElementById('profitCodeValue');
 const hexInput = document.getElementById('hexInput');
 const rgbSingle = document.getElementById('rgbSingle');
 const redInput = document.getElementById('red');
@@ -19,57 +36,86 @@ const ctxHue = huePickerCanvas?.getContext('2d');
 
 // Estado
 let currentColor = { r: 0, g: 0, b: 0 };
+let currentHsv = { h: 0, s: 0, v: 0 };
 const HISTORY_KEY = 'colorHistory';
 
 function clearElement(element) {
     while (element.firstChild) element.removeChild(element.firstChild);
 }
 
-// Conversão RGB para ProfitCode (Lógica Core)
-function rgbToProfitCode(r, g, b) {
-    return r + (g * 256) + (b * 256 * 256);
+function setInvalid(el, isInvalid) {
+    el?.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
 }
 
-function hexToRgb(hex) {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16)
-    } : null;
+function setColorState(r, g, b) {
+    const normalized = normalizeRgb(r, g, b);
+    currentColor = normalized;
+    const hsv = rgbToHsv(normalized.r, normalized.g, normalized.b);
+    currentHsv = {
+        h: hsv.s === 0 ? currentHsv.h : hsv.h,
+        s: hsv.s,
+        v: hsv.v,
+    };
 }
 
-function rgbToHex(r, g, b) {
-    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+function syncColorPickerHue(h) {
+    const { r: pr, g: pg, b: pb } = hsvToRgb(h, 1, 1);
+    drawColorPicker(`rgb(${pr}, ${pg}, ${pb})`);
 }
 
 // Atualização da UI
-function updateUI() {
+function updateUI(sourceEl = null) {
     const { r, g, b } = currentColor;
-    
-    // Inputs Numéricos
-    redInput.value = r;
-    greenInput.value = g;
-    blueInput.value = b;
-    
-    // Inputs Texto
-    rgbSingle.value = `${r}, ${g}, ${b}`;
-    hexInput.value = rgbToHex(r, g, b);
-    
-    // Preview
-    colorPreview.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-    colorPreview.style.boxShadow = `0 0 20px rgb(${r}, ${g}, ${b})`;
-    
-    // Resultado Profit
     const profitCode = rgbToProfitCode(r, g, b);
-    clearElement(resultDiv);
-    resultDiv.append('Profit: ');
-    const strong = document.createElement('strong');
-    strong.textContent = String(profitCode);
-    resultDiv.appendChild(strong);
-    
-    // Atualizar tabela (se existir linha selecionada)
-    // updateTable(); // Simplificado para este exemplo
+
+    // Inputs Numéricos
+    if (redInput && redInput !== sourceEl) {
+        redInput.value = String(r);
+        setInvalid(redInput, false);
+    }
+    if (greenInput && greenInput !== sourceEl) {
+        greenInput.value = String(g);
+        setInvalid(greenInput, false);
+    }
+    if (blueInput && blueInput !== sourceEl) {
+        blueInput.value = String(b);
+        setInvalid(blueInput, false);
+    }
+
+    // Inputs Texto / Código Profit
+    if (rgbSingle && rgbSingle !== sourceEl) {
+        rgbSingle.value = `${r}, ${g}, ${b}`;
+        setInvalid(rgbSingle, false);
+    }
+    if (hexInput && hexInput !== sourceEl) {
+        hexInput.value = rgbToHex(r, g, b);
+        setInvalid(hexInput, false);
+    }
+    if (profitCodeInput && profitCodeInput !== sourceEl) {
+        profitCodeInput.value = String(profitCode);
+        setInvalid(profitCodeInput, false);
+    }
+
+    // Preview
+    if (colorPreview) {
+        colorPreview.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        colorPreview.style.boxShadow = `0 0 20px rgb(${r}, ${g}, ${b})`;
+    }
+
+    // Resultado Profit (preserva <span data-i18n="result.profit">)
+    if (profitCodeValue) {
+        profitCodeValue.textContent = String(profitCode);
+    } else if (resultDiv) {
+        const strong = resultDiv.querySelector('strong');
+        if (strong) {
+            strong.textContent = String(profitCode);
+        } else {
+            const newStrong = document.createElement('strong');
+            newStrong.id = 'profitCodeValue';
+            newStrong.textContent = String(profitCode);
+            resultDiv.appendChild(newStrong);
+        }
+    }
 }
 
 // Histórico
@@ -77,17 +123,34 @@ function addToHistory(r, g, b, code) {
     const historyContainer = document.getElementById('colorHistory');
     if (!historyContainer) return;
 
+    const codeStr = String(code);
+
     // Verificar duplicata recente
     const firstItem = historyContainer.firstElementChild;
-    if (firstItem && firstItem.dataset.code === String(code)) return;
+    if (firstItem && firstItem.dataset.code === codeStr) return;
+
+    // Remover duplicata antiga se existir em outra posição
+    const existingDuplicate = Array.from(historyContainer.children).find(
+        (child) => child.dataset.code === codeStr
+    );
+    if (existingDuplicate) {
+        historyContainer.removeChild(existingDuplicate);
+    }
 
     const item = document.createElement('div');
     item.className = 'history-item';
-    item.dataset.code = code;
-    item.onclick = () => {
-        currentColor = { r, g, b };
-        updateUI();
-    };
+    item.dataset.code = codeStr;
+    item.setAttribute('role', 'button');
+    item.tabIndex = 0;
+    item.addEventListener('click', () => {
+        loadColor(r, g, b);
+    });
+    item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            loadColor(r, g, b);
+        }
+    });
 
     const swatch = document.createElement('div');
     swatch.className = 'history-swatch';
@@ -97,7 +160,7 @@ function addToHistory(r, g, b, code) {
     info.className = 'history-info';
 
     const strong = document.createElement('strong');
-    strong.textContent = String(code);
+    strong.textContent = codeStr;
 
     const hex = document.createElement('span');
     hex.textContent = rgbToHex(r, g, b);
@@ -108,7 +171,7 @@ function addToHistory(r, g, b, code) {
     item.appendChild(info);
 
     historyContainer.insertBefore(item, historyContainer.firstChild);
-    if (historyContainer.children.length > 12) {
+    if (historyContainer.children.length > MAX_HISTORY_ITEMS) {
         historyContainer.removeChild(historyContainer.lastChild);
     }
 }
@@ -118,11 +181,7 @@ function getStoredHistory() {
         const raw = localStorage.getItem(HISTORY_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed
-            .filter((x) => x && typeof x === 'object')
-            .filter((x) => Number.isFinite(x.r) && Number.isFinite(x.g) && Number.isFinite(x.b) && Number.isFinite(x.code))
-            .slice(0, 12);
+        return sanitizeHistoryList(parsed, MAX_HISTORY_ITEMS);
     } catch {
         try {
             localStorage.removeItem(HISTORY_KEY);
@@ -133,17 +192,15 @@ function getStoredHistory() {
 
 function setStoredHistory(items) {
     try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 12)));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
     } catch {
-        if (typeof showCopyMessage === 'function') {
-            showCopyMessage('Não foi possível salvar o histórico');
-        }
+        showCopyMessage(t('history.save_error', 'Não foi possível salvar o histórico'));
     }
 }
 
 function addToHistoryAndPersist(r, g, b, code) {
     const existing = getStoredHistory();
-    const next = [{ r, g, b, code }, ...existing.filter((x) => x.code !== code)].slice(0, 12);
+    const next = [{ r, g, b, code }, ...existing.filter((x) => x.code !== code)].slice(0, MAX_HISTORY_ITEMS);
     setStoredHistory(next);
     addToHistory(r, g, b, code);
 }
@@ -153,28 +210,35 @@ function renderStoredHistory() {
     if (!historyContainer) return;
     clearElement(historyContainer);
     const items = getStoredHistory();
-    items.forEach((x) => addToHistory(x.r, x.g, x.b, x.code));
+    items.slice().reverse().forEach((x) => addToHistory(x.r, x.g, x.b, x.code));
 }
 
-function hsvToRgb(h, s, v) {
-    const c = v * s;
-    const hp = (h % 360) / 60;
-    const x = c * (1 - Math.abs((hp % 2) - 1));
-    let r1 = 0;
-    let g1 = 0;
-    let b1 = 0;
-    if (hp >= 0 && hp < 1) { r1 = c; g1 = x; b1 = 0; }
-    else if (hp >= 1 && hp < 2) { r1 = x; g1 = c; b1 = 0; }
-    else if (hp >= 2 && hp < 3) { r1 = 0; g1 = c; b1 = x; }
-    else if (hp >= 3 && hp < 4) { r1 = 0; g1 = x; b1 = c; }
-    else if (hp >= 4 && hp < 5) { r1 = x; g1 = 0; b1 = c; }
-    else { r1 = c; g1 = 0; b1 = x; }
-    const m = v - c;
-    return {
-        r: Math.round((r1 + m) * 255),
-        g: Math.round((g1 + m) * 255),
-        b: Math.round((b1 + m) * 255),
-    };
+function createColorTile({ r, g, b, label }) {
+    const item = document.createElement('div');
+    item.className = 'color-item-std';
+    item.setAttribute('role', 'button');
+    item.tabIndex = 0;
+    const swatch = document.createElement('div');
+    swatch.className = 'std-swatch';
+    swatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+    const text = document.createElement('span');
+    text.textContent = label;
+
+    item.appendChild(swatch);
+    item.appendChild(text);
+
+    item.addEventListener('click', () => {
+        loadColor(r, g, b);
+    });
+    item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            loadColor(r, g, b);
+        }
+    });
+
+    return item;
 }
 
 function initProfitDefaults() {
@@ -184,26 +248,6 @@ function initProfitDefaults() {
 
     clearElement(colorsGrid);
     clearElement(graysGrid);
-
-    function createProfitTile({ r, g, b, label }) {
-        const item = document.createElement('div');
-        item.className = 'color-item-std';
-        const swatch = document.createElement('div');
-        swatch.className = 'std-swatch';
-        swatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-
-        const text = document.createElement('span');
-        text.textContent = label;
-
-        item.appendChild(swatch);
-        item.appendChild(text);
-
-        item.addEventListener('click', () => {
-            window.loadColor(r, g, b);
-        });
-
-        return item;
-    }
 
     const hueStep = 6;
     const hueColors = [];
@@ -223,7 +267,7 @@ function initProfitDefaults() {
     hueColors
         .map((x) => specialByHue.get(x.sortHue) ?? x)
         .forEach(({ r, g, b, label }) => {
-            colorsGrid.appendChild(createProfitTile({ r, g, b, label }));
+            colorsGrid.appendChild(createColorTile({ r, g, b, label }));
         });
 
     const grays = [
@@ -242,7 +286,7 @@ function initProfitDefaults() {
     ];
 
     grays.forEach(({ r, g, b, label }) => {
-        graysGrid.appendChild(createProfitTile({ r, g, b, label }));
+        graysGrid.appendChild(createColorTile({ r, g, b, label }));
     });
 }
 
@@ -253,26 +297,6 @@ function initColorTable() {
 
     clearElement(hueGrid);
     clearElement(grayGrid);
-
-    function createColorTile({ r, g, b, label }) {
-        const item = document.createElement('div');
-        item.className = 'color-item-std';
-        const swatch = document.createElement('div');
-        swatch.className = 'std-swatch';
-        swatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-
-        const text = document.createElement('span');
-        text.textContent = label;
-
-        item.appendChild(swatch);
-        item.appendChild(text);
-
-        item.addEventListener('click', () => {
-            window.loadColor(r, g, b);
-        });
-
-        return item;
-    }
 
     const hueStep = 6;
     for (let hue = 0; hue <= 354; hue += hueStep) {
@@ -307,23 +331,23 @@ function initCanvas() {
 
     // Desenhar Hue
     const gradHue = ctxHue.createLinearGradient(0, 0, huePickerCanvas.width, 0);
-    gradHue.addColorStop(0, "red");
-    gradHue.addColorStop(0.17, "yellow");
-    gradHue.addColorStop(0.33, "green");
-    gradHue.addColorStop(0.5, "cyan");
-    gradHue.addColorStop(0.67, "blue");
-    gradHue.addColorStop(0.83, "magenta");
-    gradHue.addColorStop(1, "red");
+    gradHue.addColorStop(0, 'red');
+    gradHue.addColorStop(0.17, 'yellow');
+    gradHue.addColorStop(0.33, 'green');
+    gradHue.addColorStop(0.5, 'cyan');
+    gradHue.addColorStop(0.67, 'blue');
+    gradHue.addColorStop(0.83, 'magenta');
+    gradHue.addColorStop(1, 'red');
     ctxHue.fillStyle = gradHue;
     ctxHue.fillRect(0, 0, huePickerCanvas.width, huePickerCanvas.height);
 
-    // Desenhar Color Picker Inicial (Vermelho)
-    drawColorPicker('red');
+    // Desenhar Color Picker Inicial com matiz puro
+    syncColorPickerHue(currentHsv.h);
 }
 
 function drawColorPicker(color) {
     if (!ctxColor) return;
-    
+
     ctxColor.fillStyle = color;
     ctxColor.fillRect(0, 0, colorPickerCanvas.width, colorPickerCanvas.height);
 
@@ -342,46 +366,188 @@ function drawColorPicker(color) {
 
 // Event Listeners Canvas
 function pickHue(e) {
+    if (!huePickerCanvas || !ctxHue) return;
     const rect = huePickerCanvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const pixel = ctxHue.getImageData(x, 0, 1, 1).data;
-    const color = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-    drawColorPicker(color);
-    // update color based on color picker center for continuity? 
-    // Or just wait for user to click color picker
+    const { x } = clientToCanvasCoords(
+        e.clientX,
+        e.clientY,
+        rect,
+        huePickerCanvas.width,
+        huePickerCanvas.height
+    );
+    const y = Math.floor(huePickerCanvas.height / 2);
+    const pixel = ctxHue.getImageData(x, y, 1, 1).data;
+    const { h } = rgbToHsv(pixel[0], pixel[1], pixel[2]);
+
+    syncColorPickerHue(h);
+
+    const s = currentHsv.s || 1;
+    const v = currentHsv.v || 1;
+    currentColor = hsvToRgb(h, s, v);
+    currentHsv = { h, s, v };
+    updateUI();
 }
 
 function pickColor(e) {
+    if (!colorPickerCanvas || !ctxColor) return;
     const rect = colorPickerCanvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const { x, y } = clientToCanvasCoords(
+        e.clientX,
+        e.clientY,
+        rect,
+        colorPickerCanvas.width,
+        colorPickerCanvas.height
+    );
     const pixel = ctxColor.getImageData(x, y, 1, 1).data;
-    
-    currentColor = { r: pixel[0], g: pixel[1], b: pixel[2] };
+
+    setColorState(pixel[0], pixel[1], pixel[2]);
     updateUI();
+}
+
+function bindCanvasPointerEvents(canvas, onPick) {
+    if (!canvas) return;
+    let isDragging = false;
+    let activePointerId = null;
+
+    canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        activePointerId = e.pointerId ?? null;
+        if (e.pointerId !== undefined) {
+            try {
+                canvas.setPointerCapture?.(e.pointerId);
+            } catch {}
+        }
+        onPick(e);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) {
+            return;
+        }
+        onPick(e);
+    });
+
+    const endDrag = (e) => {
+        if (!isDragging) return;
+        if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) {
+            return;
+        }
+        isDragging = false;
+        if (e.pointerId !== undefined) {
+            try {
+                canvas.releasePointerCapture?.(e.pointerId);
+            } catch {}
+        }
+        activePointerId = null;
+    };
+
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
 }
 
 // Event Listeners Inputs
-function handleInputUpdate() {
-    let r = parseInt(redInput.value) || 0;
-    let g = parseInt(greenInput.value) || 0;
-    let b = parseInt(blueInput.value) || 0;
-    
-    // Clamp
-    r = Math.min(255, Math.max(0, r));
-    g = Math.min(255, Math.max(0, g));
-    b = Math.min(255, Math.max(0, b));
+function handleProfitCodeInput() {
+    if (!profitCodeInput) return;
+    const rgb = profitCodeToRgb(profitCodeInput.value);
+    if (rgb) {
+        setColorState(rgb.r, rgb.g, rgb.b);
+        syncColorPickerHue(currentHsv.h);
+        setInvalid(profitCodeInput, false);
+        updateUI(profitCodeInput);
+    } else {
+        setInvalid(profitCodeInput, true);
+    }
+}
 
-    currentColor = { r, g, b };
+function handleProfitCodeCommit() {
+    if (!profitCodeInput) return;
+    profitCodeInput.value = String(rgbToProfitCode(currentColor.r, currentColor.g, currentColor.b));
+    setInvalid(profitCodeInput, false);
+}
+
+function handleRgbSingleInput() {
+    if (!rgbSingle) return;
+    const rgb = parseRgbString(rgbSingle.value);
+    if (rgb) {
+        setColorState(rgb.r, rgb.g, rgb.b);
+        syncColorPickerHue(currentHsv.h);
+        setInvalid(rgbSingle, false);
+        updateUI(rgbSingle);
+    } else {
+        setInvalid(rgbSingle, true);
+    }
+}
+
+function handleRgbSingleCommit() {
+    if (!rgbSingle) return;
+    const { r, g, b } = currentColor;
+    rgbSingle.value = `${r}, ${g}, ${b}`;
+    setInvalid(rgbSingle, false);
+}
+
+function handleChannelInput(channelKey, inputEl) {
+    if (!inputEl) return;
+    const raw = inputEl.value.trim();
+    if (raw === '') {
+        setInvalid(inputEl, false);
+        return;
+    }
+    if (!/^\d+$/.test(raw)) {
+        setInvalid(inputEl, true);
+        return;
+    }
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 0 || n > 255) {
+        setInvalid(inputEl, true);
+        return;
+    }
+    const next = { ...currentColor, [channelKey]: n };
+    setColorState(next.r, next.g, next.b);
+    syncColorPickerHue(currentHsv.h);
+    setInvalid(inputEl, false);
+    updateUI(inputEl);
+}
+
+function parseChannelForCommit(inputEl, fallback) {
+    if (!inputEl) return fallback;
+    const raw = inputEl.value.trim();
+    if (raw === '') return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function handleChannelCommit() {
+    const normalized = normalizeRgb(
+        parseChannelForCommit(redInput, currentColor.r),
+        parseChannelForCommit(greenInput, currentColor.g),
+        parseChannelForCommit(blueInput, currentColor.b)
+    );
+    setColorState(normalized.r, normalized.g, normalized.b);
+    syncColorPickerHue(currentHsv.h);
+    setInvalid(redInput, false);
+    setInvalid(greenInput, false);
+    setInvalid(blueInput, false);
     updateUI();
 }
 
-function handleHexUpdate() {
+function handleHexInput() {
+    if (!hexInput) return;
     const rgb = hexToRgb(hexInput.value);
     if (rgb) {
-        currentColor = rgb;
-        updateUI();
+        setColorState(rgb.r, rgb.g, rgb.b);
+        syncColorPickerHue(currentHsv.h);
+        setInvalid(hexInput, false);
+        updateUI(hexInput);
+    } else {
+        setInvalid(hexInput, true);
     }
+}
+
+function handleHexCommit() {
+    if (!hexInput) return;
+    hexInput.value = rgbToHex(currentColor.r, currentColor.g, currentColor.b);
+    setInvalid(hexInput, false);
 }
 
 // Inicialização
@@ -392,47 +558,61 @@ document.addEventListener('DOMContentLoaded', () => {
     initProfitDefaults();
     initColorTable();
 
-    // Mouse events canvas
-    let isDraggingHue = false;
-    let isDraggingColor = false;
-
-    huePickerCanvas?.addEventListener('mousedown', (e) => { isDraggingHue = true; pickHue(e); });
-    huePickerCanvas?.addEventListener('mousemove', (e) => { if (isDraggingHue) pickHue(e); });
-    window.addEventListener('mouseup', () => { isDraggingHue = false; isDraggingColor = false; });
-
-    colorPickerCanvas?.addEventListener('mousedown', (e) => { isDraggingColor = true; pickColor(e); });
-    colorPickerCanvas?.addEventListener('mousemove', (e) => { if (isDraggingColor) pickColor(e); });
+    // Pointer events canvas
+    bindCanvasPointerEvents(huePickerCanvas, pickHue);
+    bindCanvasPointerEvents(colorPickerCanvas, pickColor);
 
     // Inputs
-    [redInput, greenInput, blueInput].forEach(input => {
-        input.addEventListener('input', handleInputUpdate);
+    profitCodeInput?.addEventListener('input', handleProfitCodeInput);
+    profitCodeInput?.addEventListener('blur', handleProfitCodeCommit);
+    profitCodeInput?.addEventListener('change', handleProfitCodeCommit);
+
+    rgbSingle?.addEventListener('input', handleRgbSingleInput);
+    rgbSingle?.addEventListener('blur', handleRgbSingleCommit);
+    rgbSingle?.addEventListener('change', handleRgbSingleCommit);
+
+    [
+        ['r', redInput],
+        ['g', greenInput],
+        ['b', blueInput],
+    ].forEach(([channelKey, inputEl]) => {
+        inputEl?.addEventListener('input', () => handleChannelInput(channelKey, inputEl));
+        inputEl?.addEventListener('blur', handleChannelCommit);
+        inputEl?.addEventListener('change', handleChannelCommit);
     });
-    
-    hexInput.addEventListener('input', handleHexUpdate);
-    
+
+    hexInput?.addEventListener('input', handleHexInput);
+    hexInput?.addEventListener('blur', handleHexCommit);
+    hexInput?.addEventListener('change', handleHexCommit);
+
     // Copy result
-    resultDiv.addEventListener('click', () => {
-        const code = rgbToProfitCode(currentColor.r, currentColor.g, currentColor.b);
-        addToHistoryAndPersist(currentColor.r, currentColor.g, currentColor.b, code);
-        copyToClipboard(String(code), 'copy.success');
+    resultDiv?.addEventListener('click', copyCurrentResult);
+    resultDiv?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            copyCurrentResult();
+        }
     });
+
+    const copyPreviewBtn = document.getElementById('copyPreviewBtn');
+    copyPreviewBtn?.addEventListener('click', copyColorFromPreview);
 
     // Shortcuts Logic
     setupShortcuts();
 });
 
 // Função auxiliar para carregar cor padrão
-window.loadColor = (r, g, b) => {
-    currentColor = { r, g, b };
+function loadColor(r, g, b) {
+    setColorState(r, g, b);
+    syncColorPickerHue(currentHsv.h);
     updateUI();
-    drawColorPicker(`rgb(${r},${g},${b})`);
-};
+}
 
 function setupShortcuts() {
     // Toggle Help
     const helpBtn = document.getElementById('helpButton');
     const helpContent = document.getElementById('helpContent');
-    
+
     if (helpBtn && helpContent) {
         helpBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -449,45 +629,52 @@ function setupShortcuts() {
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            document.activeElement.blur();
+            loadColor(0, 0, 0);
             helpContent?.classList.remove('show');
+            document.activeElement?.blur?.();
             return;
         }
 
         if (!e.altKey) return;
 
-        switch(e.key.toLowerCase()) {
+        switch (e.key.toLowerCase()) {
             case 'c':
                 e.preventDefault();
-                window.copyColorFromPreview();
+                copyColorFromPreview();
                 break;
             case 'h':
                 e.preventDefault();
-                hexInput.focus();
-                hexInput.select();
+                hexInput?.focus();
+                hexInput?.select();
                 break;
             case 'r':
                 e.preventDefault();
-                redInput.focus();
-                redInput.select();
+                redInput?.focus();
+                redInput?.select();
                 break;
             case 'g':
                 e.preventDefault();
-                greenInput.focus();
-                greenInput.select();
+                greenInput?.focus();
+                greenInput?.select();
                 break;
             case 'b':
                 e.preventDefault();
-                blueInput.focus();
-                blueInput.select();
+                blueInput?.focus();
+                blueInput?.select();
                 break;
         }
     });
 }
 
-// Expor função para o HTML (se necessário)
-window.copyColorFromPreview = () => {
+function copyCurrentResult() {
+    const code = rgbToProfitCode(currentColor.r, currentColor.g, currentColor.b);
+    addToHistoryAndPersist(currentColor.r, currentColor.g, currentColor.b, code);
+    copyToClipboard(String(code), 'copy.success');
+}
+
+function copyColorFromPreview() {
     const { r, g, b } = currentColor;
-    addToHistoryAndPersist(r, g, b, rgbToProfitCode(r, g, b));
-    copyToClipboard(rgbToProfitCode(r, g, b).toString(), 'Código Profit Copiado!');
-};
+    const code = rgbToProfitCode(r, g, b);
+    addToHistoryAndPersist(r, g, b, code);
+    copyToClipboard(String(code), 'copy.profit_success');
+}

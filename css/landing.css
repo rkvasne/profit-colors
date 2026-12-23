@@ -274,6 +274,12 @@
     border-color: var(--text-secondary);
 }
 
+.faq-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-color: var(--primary);
+}
+
 .faq-item.active {
     border-color: var(--primary);
 }

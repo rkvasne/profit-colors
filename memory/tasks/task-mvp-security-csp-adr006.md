@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 id: T-06
 wave: 3
 prompt: "08"
@@ -51,13 +51,12 @@ Esta tarefa conclui as medidas de segurança client-side definidas no ADR-006 (`
 
 ## Checklist
 
-- [ ] Substituir `innerHTML` em `js/main.js:162` por manipulação segura de DOM (`F-19`)
-- [ ] Validar `currentLang` contra `translations` em `js/main.js:147-164` (`F-19`)
-- [ ] Remover handlers inline `onclick`/`onload` em `app.html:14,42,106`, `index.html:16` e `404.html:16,488-503` (`F-19`)
-- [ ] Adicionar `<meta http-equiv="Content-Security-Policy">` sem `'unsafe-inline'` para scripts em `index.html`, `app.html` e `404.html` (`F-19`)
-- [ ] Validar no navegador (DevTools Console) a ausência total de violações de CSP e o funcionamento completo das páginas
+- [x] Substituir `innerHTML` em `js/main.js:162` por manipulação segura de DOM (`F-19`)
+- [x] Validar `currentLang` contra `translations` em `js/main.js:147-164` (`F-19`)
+- [x] Remover handlers inline `onclick`/`onload` em `app.html:14,42,106`, `index.html:16` e `404.html:16,488-503` (`F-19`)
+- [x] Adicionar `<meta http-equiv="Content-Security-Policy">` sem `'unsafe-inline'` para scripts em `index.html`, `app.html` e `404.html` (`F-19`)
+- [ ] Validar no navegador (DevTools Console) a ausência total de violações de CSP e o funcionamento completo das páginas *(Validação no console do navegador segue `não verificado`.)*
 
 ## Pendências
 
-- Aguardar conclusão das tasks bloqueadoras `T-01` e `T-04` antes da execução.
-- A atualização documental final do ADR-006 em `docs/decisoes.md` deve ser conferida/sincronizada em `T-07`.
+- Validação manual no DevTools Console de `index.html`, `app.html` e `404.html` confirmando zero violações de CSP.

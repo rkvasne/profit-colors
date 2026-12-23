@@ -53,7 +53,7 @@ As decisões abaixo definem as diretrizes arquiteturais do MVP sem acoplar esta 
 
 - **Núcleo puro em ES Modules nativos + CI sem bundler ([ADR-007](../../docs/decisoes.md#adr-007-núcleo-puro-em-es-modules--testes-nativos-node---test-e-ci-sem-bundler)):** extrair a lógica determinística de conversão, parsing, normalização, clamping e sanitização de histórico para módulo(s) ES puros (sem dependência de DOM), importados tanto pelo browser via `<script type="module">` quanto pela suíte de testes em Node.js (`node --test`), mantendo zero etapa de build no deploy para o GitHub Pages.
 - **Conversão bidirecional completa `ProfitCode ↔ RGB/Hex` ([ADR-008](../../docs/decisoes.md#adr-008-conversão-bidirecional-completa-profitcode--rgbhex)):** estender a fórmula BGR de 24 bits do ADR-004 para suportar o sentido inverso em inteiros válidos no intervalo `[0..16777215]`, decompondo o inteiro em `R = code & 255`, `G = (code >> 8) & 255` e `B = (code >> 16) & 255`, atualizando de forma sincronizada os campos RGB, `#rgbSingle`, Hex, seletor visual e preview, com tratamento explícito de entradas inválidas ou fora da faixa.
-- **Fechamento integral do [ADR-006](../../docs/decisoes.md#adr-006-endurecimento-client-side-com-sri-no-font-awesome-e-relnoopener-noreferrer):**
+- **Fechamento integral do [ADR-006](../../docs/decisoes.md#adr-006-endurecimento-client-side-com-sri-dom-seguro-e-csp-estrita-script-src-self):**
   - Substituir o uso de `innerHTML` na aplicação de traduções por manipulação segura de nós de texto (`textContent` ou construção explícita de nós DOM quando houver formatação estrutural).
   - Validar `currentLang` contra a lista fechada de idiomas suportados (`pt-BR`, `en`) com fallback seguro ao ler `localStorage`.
   - Remover todos os handlers inline (`onclick`, `onload` em preloads de fonte) de `index.html`, `app.html` e `404.html`, migrando listeners para scripts externos e carregamento padrão de stylesheets.
@@ -136,8 +136,8 @@ Onda 4: T-07 (Alinhamento FAQ/README/docs ao MVP entregue)
 
 ### Decisões Pendentes
 
-1. **Comportamento exato da tecla `Esc` (a confirmar em `T-02`):** decidir durante a implementação de `T-02` se pressionar `Esc` deve resetar a cor ativa para preto `(0, 0, 0)` ou apenas remover foco dos campos / fechar painel de ajuda, ajustando o rótulo e a documentação da UI para corresponder exatamente à opção implementada.
-2. **Validação direta no software Nelogica ProfitChart:** permanece marcada como **`não verificado`** (fora do ambiente automatizado do repositório), dependendo de confirmação manual externa no aplicativo proprietário.
+1. **Comportamento da tecla `Esc` (decidido e implementado em `T-02`):** pressionar `Esc` reseta a cor ativa para `#000000`, fecha `#helpContent` e remove o foco do campo ativo via `activeElement?.blur?.()`.
+2. **Validação direta no software Nelogica ProfitChart (pendente):** permanece marcada como **`não verificado`** (fora do ambiente automatizado do repositório), dependendo de confirmação manual externa no aplicativo proprietário.
 
 ---
 

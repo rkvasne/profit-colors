@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - ProfitColors v0.1.5 - Kvasne.com</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>404 - ProfitColors v0.2.0 - Kvasne.com</title>
     <meta name="description" content="Página não encontrada no ProfitColors. Volte para a página inicial ou abra o conversor de cores para ProfitChart.">
     <meta name="robots" content="noindex">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
@@ -13,8 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
     <!-- CSS 100% autocontido: funciona em rotas aninhadas no GitHub Pages e também em preview local -->
     <style>
@@ -482,25 +482,10 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; <span id="currentYear"></span> ProfitColors v0.1.5. Desenvolvido com 💙 por <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer">Raphael Kvasne</a>.</p>
+        <p>&copy; <span id="currentYear">2026</span> ProfitColors v0.2.0. Desenvolvido com 💙 por <a href="https://kvasne.com" target="_blank" rel="noopener noreferrer">Raphael Kvasne</a>.</p>
     </footer>
 
-    <script>
-        const yearEl = document.getElementById('currentYear');
-        if (yearEl) {
-            yearEl.textContent = String(new Date().getFullYear());
-        }
-
-        const pathEl = document.getElementById('requestedPath');
-        const chipEl = document.getElementById('pathChip');
-        if (pathEl && chipEl && window.location && window.location.pathname) {
-            const path = window.location.pathname;
-            if (path && path !== '/404.html' && !path.endsWith('/404.html')) {
-                pathEl.textContent = path;
-                chipEl.hidden = false;
-            }
-        }
-    </script>
+    <script src="/profit-colors/js/404.js" defer></script>
 </body>
 
 </html>
