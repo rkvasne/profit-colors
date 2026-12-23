@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- Especificação do MVP (`memory/tasks/spec-mvp-profit-colors.md`), 7 tasks priorizadas em 4 ondas (`T-01`..`T-07`) e backlog pós-MVP/descartes (`memory/tasks/backlog-pos-mvp.md`) a partir da auditoria completa do repositório.
+- Decisões arquiteturais `ADR-007` (núcleo puro em ES Modules + `node --test` e CI sem bundler) e `ADR-008` (conversão bidirecional `ProfitCode ↔ RGB/Hex`) em `docs/decisoes.md`.
+
 ## [0.1.5] - 2026-12-22
 
 ### Adicionado

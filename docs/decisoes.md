@@ -69,3 +69,29 @@ Este documento registra as principais decisões arquiteturais observadas no repo
   - *Débitos técnicos abertos (não resolvidos no código atual):*
     - `js/main.js:162` ainda usa `element.innerHTML = translations[lang][key]` para aplicar traduções estáticas.
     - Ausência de `Content-Security-Policy` (CSP) e presença de handlers inline (`onclick` em `app.html`, `onload` no preload de fontes em `index.html`, `app.html` e `404.html`).
+
+---
+
+## ADR-007: Núcleo puro em ES Modules + testes nativos (`node --test`) e CI sem bundler
+
+- **Status:** Aceito (estende ADR-001)
+- **Contexto:** O ADR-001 manteve a aplicação 100% estática em HTML/CSS/JS Vanilla sem build system, mas teve como consequência negativa a ausência de testes automatizados e de CI/CD. Com o crescimento das regras de conversão bidirecional, parsing de formatos (`#rgbSingle`, RGB, Hex de 3 e 6 dígitos), clamping e sanitização de histórico, tornou-se necessário validar a lógica de domínio automaticamente sem introduzir frameworks, bundlers ou dependências de runtime.
+- **Decisão:** Extrair a lógica pura de conversão, validação e sanitização para módulos **ES Modules** nativos (`import`/`export`, sem dependência de DOM), carregados diretamente pelo navegador via `<script type="module">` e testados diretamente com o runner nativo do Node.js (`node --test`) em um workflow de CI no GitHub Actions, preservando zero etapa de build para publicação no GitHub Pages.
+- **Consequências:**
+  - *Positivas:* testes unitários rápidos e determinísticos sem instalar frameworks de teste externos; prevenção de regressões via CI em cada PR/push; manutenção da arquitetura estática pura do ADR-001 e separação clara entre lógica de domínio e manipulação de DOM.
+  - *Negativas:* navegadores aplicam restrições de CORS ao carregar `<script type="module">` diretamente via protocolo `file://`; portanto, o desenvolvimento local exige servir os arquivos por meio de um servidor HTTP local simples (ex.: `python -m http.server`, `npx serve` ou extensão Live Server), enquanto a produção no GitHub Pages já opera sobre HTTPS sem impacto para o usuário final.
+
+---
+
+## ADR-008: Conversão bidirecional completa (`ProfitCode ↔ RGB/Hex`)
+
+- **Status:** Aceito (evolui ADR-004)
+- **Contexto:** O ADR-004 definiu a conversão unidirecional de RGB para o inteiro BGR de 24 bits usado pelo ProfitChart (`ProfitCode = R + (G * 256) + (B * 65536)`). Entretanto, a landing page já comunicava conversão bidirecional e traders frequentemente precisam inspecionar ou ajustar cores a partir de um código inteiro obtido diretamente de indicadores, scripts ou regras de coloração do ProfitChart.
+- **Decisão:** Estender o conversor para suportar conversão bidirecional completa (`ProfitCode ↔ RGB/Hex`), implementando a fórmula inversa para inteiros válidos no intervalo `[0..16777215]`:
+  - `R = code & 255`
+  - `G = (code >> 8) & 255`
+  - `B = (code >> 16) & 255`
+  Entradas fora do intervalo, decimais ou não numéricas são rejeitadas ou tratadas sem corromper o estado atual da interface, e códigos válidos sincronizam imediatamente os campos RGB, `#rgbSingle`, Hex, preview visual e seletor Canvas 2D.
+- **Consequências:**
+  - *Positivas:* alinha o comportamento real do aplicativo à proposta apresentada na landing page; habilita engenharia reversa imediata de códigos de cor do ProfitChart; permite validação matemática de ida e volta (*round-trip*) na suíte de testes automatizados.
+  - *Negativas:* aumenta o número de pontos de entrada sincronizados na UI (exigindo controle cuidadoso para evitar loops de eventos ao atualizar campos interdependentes); a validação direta dos códigos gerados e decodificados no software proprietário Nelogica ProfitChart permanece `não verificado` neste repositório.
