@@ -12,7 +12,7 @@ const translations = {
         'nav.home': 'Início',
 
         // Index.html specific
-        'hero.badge': 'Atualização v0.2.0',
+        'hero.badge': 'Atualização v0.2.1',
         'hero.title_prefix': 'Customize seu',
         'hero.title_suffix': 'como um Profissional',
         'hero.subtitle': 'Evite tentativa e erro: selecione a cor e gere o código inteiro do Profit rapidamente (RGB, Hex e seletor visual).',
@@ -88,7 +88,7 @@ const translations = {
         'nav.home': 'Home',
 
         // Index.html specific
-        'hero.badge': 'Update v0.2.0',
+        'hero.badge': 'Update v0.2.1',
         'hero.title_prefix': 'Customize your',
         'hero.title_suffix': 'like a Pro',
         'hero.subtitle': 'Avoid trial and error: select the color and generate the full Profit code quickly (RGB, Hex and visual picker).',

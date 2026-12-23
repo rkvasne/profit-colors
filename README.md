@@ -4,7 +4,7 @@
 
 **Ferramenta web estática client-side para traders converterem cores bidirecionalmente entre RGB, Hex, RGB String e o código inteiro do ProfitChart (`0–16777215`), com seletor visual em Canvas 2D (mouse e touch), paletas responsivas e histórico local.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v0.2.0-2563eb?style=for-the-badge)](./CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v0.2.1-2563eb?style=for-the-badge)](./CHANGELOG.md)
 [![Licença](https://img.shields.io/github/license/rkvasne/profit-colors?style=for-the-badge)](./LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/rkvasne/profit-colors?style=for-the-badge)](https://github.com/rkvasne/profit-colors/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/rkvasne/profit-colors?style=for-the-badge)](https://github.com/rkvasne/profit-colors/issues)
@@ -28,7 +28,7 @@
 
 O **ProfitColors** é uma aplicação web 100% estática (*client-side*), sem backend e sem telemetria, hospedada no GitHub Pages em [`rkvasne.github.io/profit-colors/`](https://rkvasne.github.io/profit-colors/) (aplicativo direto em [`app.html`](https://rkvasne.github.io/profit-colors/app.html)).
 
-- **Status atual:** release `v0.2.0` (MVP) em `main` / GitHub Pages.
+- **Status atual:** release `v0.2.1` (MVP) em `main` / GitHub Pages.
 - **Histórico de alterações:** mantido exclusivamente em [`CHANGELOG.md`](./CHANGELOG.md) (fonte única da verdade).
 
 ---
@@ -188,7 +188,7 @@ profit-colors/
 Para manter a documentação estritamente alinhada ao que foi verificado no código-fonte e na suíte automatizada, os pontos abaixo permanecem marcados explicitamente como **`não verificado`**:
 
 - **Validação direta no software ProfitChart (Nelogica):** `não verificado` — a conferência do inteiro gerado dentro da plataforma proprietária não foi executada neste ambiente.
-- **Validação interativa em navegador pós-MVP:** `não verificado` — não foi executada suíte E2E/visual em navegador real após as entregas do MVP.
+- **Suíte E2E automatizada em navegador:** `não verificado` — o QA interativo manual em navegador foi concluído com **PASS** em produção na `v0.2.0` (`index.html`, `app.html`, rota `404`, mobile `375x812`, navegação por teclado e 0 violações de CSP), mas não há suíte E2E automatizada implementada.
 - **Disponibilidade em tempo real de links externos:** `não verificado`.
 - **SLA de resposta de 48h descrito em `SECURITY.md`:** `não verificado`.
 

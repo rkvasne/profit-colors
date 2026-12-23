@@ -55,7 +55,7 @@ Esta tarefa conclui as medidas de segurança client-side definidas no ADR-006 (`
 - [x] Validar `currentLang` contra `translations` em `js/main.js:147-164` (`F-19`)
 - [x] Remover handlers inline `onclick`/`onload` em `app.html:14,42,106`, `index.html:16` e `404.html:16,488-503` (`F-19`)
 - [x] Adicionar `<meta http-equiv="Content-Security-Policy">` sem `'unsafe-inline'` para scripts em `index.html`, `app.html` e `404.html` (`F-19`)
-- [x] Validar no navegador (DevTools Console) a ausência total de violações de CSP e o funcionamento completo das páginas *(Validação em navegador **PASS** em produção: `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22 — mobile `375x812` sem overflow, paletas em 4 colunas, navegação por teclado no FAQ/app e 0 violações de CSP em `index.html`, `app.html` e rota `404`.)*
+- [x] Validar no navegador (DevTools Console) a ausência total de violações de CSP e o funcionamento completo das páginas *(Validação em navegador **PASS** em produção: `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22 — 0 erros de console e 0 violações de CSP em `index.html`, `app.html` e rota `404`.)*
 
 ## Pendências
 

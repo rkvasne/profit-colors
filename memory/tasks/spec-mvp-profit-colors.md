@@ -1,10 +1,11 @@
 ---
 status: complete
 type: spec
-version: v0.1.5
+baseline: v0.1.5
+version: v0.2.0
 ---
 
-# Especificação do MVP — ProfitColors (`v0.1.5`)
+# Especificação do MVP — ProfitColors (baseline v0.1.5 → entregue em v0.2.0)
 
 ## 1. Problem Statement (Objetivo e Problema)
 

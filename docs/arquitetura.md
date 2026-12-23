@@ -143,4 +143,5 @@ O endurecimento previsto no **ADR-006** foi concluído na `T-06`:
 ### 6.2 Itens Não Verificados
 
 - **Validação direta no software ProfitChart (Nelogica):** `não verificado` (a equivalência visual dos códigos gerados e decodificados pela fórmula BGR de 24 bits não foi testada diretamente dentro do aplicativo ProfitChart da Nelogica neste ambiente).
-- **Checagem visual e de console em navegador pós-MVP:** `não verificado` (a verificação manual em navegador real para conferência visual de layout, CSP sem avisos no console e comportamento em dispositivos móveis/touch permanece pendente pós-MVP).
+
+> **Nota:** o QA visual, de console e de CSP em navegador real (`index.html`, `app.html`, rota `404`, mobile `375x812` e teclado) foi validado com **PASS** em produção na `v0.2.0` (sem suíte E2E automatizada).

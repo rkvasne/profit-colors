@@ -7,6 +7,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-12-22
+
+### Alterado
+
+- Fechamento das tasks `T-01`..`T-06` e de `memory/tasks/spec-mvp-profit-colors.md` como `status: complete` após validação em navegador em produção (`v0.2.0`).
+- Alinhamento de `README.md`, `docs/arquitetura.md` e `memory/tasks/task-mvp-security-csp-adr006.md` ao resultado do QA em produção (`index.html`, `app.html`, rota `404`, mobile `375x812`, teclado e 0 violações de CSP).
+
+### Aprendizado da release
+
+- **Fato observado:** nova rodada de revisão independente pós-QA capturou contradições remanescentes entre o fechamento das tasks e seções `não verificado` em `README.md`/`docs/arquitetura.md`.
+- **Opinião/ação futura:** revisar `README.md` e `docs/arquitetura.md` sempre que evidências de QA mudarem o status de itens `não verificado`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Adicionado
@@ -122,7 +134,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Compatibilidade cross-browser da propriedade `background-clip`.
 
-[Não lançado]: https://github.com/rkvasne/profit-colors/compare/v0.2.0...HEAD
+[Não lançado]: https://github.com/rkvasne/profit-colors/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/rkvasne/profit-colors/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/rkvasne/profit-colors/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/rkvasne/profit-colors/compare/d5fa97e...v0.1.5
 [0.1.4]: https://github.com/rkvasne/profit-colors/compare/35dbf6b...d5fa97e
