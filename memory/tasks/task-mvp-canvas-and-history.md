@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 id: T-03
 wave: 2
 prompt: "08"
@@ -70,8 +70,8 @@ O seletor visual (`#colorPicker` e `#huePicker`) e o histórico recente (`#color
 - [x] Adicionar `touch-action: none` (e `user-select: none` se aplicável) aos canvas do seletor em `css/app.css:178-186`.
 - [x] Corrigir `renderStoredHistory` (`js/app.js:150-156`) para renderizar os itens persistidos preservando a ordem mais-recente-primeiro no DOM.
 - [x] Unificar carregamento de cor (`loadColor`) usando `rgbToHsv`/`hsvToRgb` para redesenhar `#colorPicker` com o matiz puro, e reutilizá-lo no clique de itens do histórico (`js/app.js:87-90`).
-- [ ] Validar em desktop e emulação mobile (DevTools touch) o arraste nos canvas, reload do histórico e clique em itens salvos. *(Nota: testes unitários passaram 29/29; validação interativa em navegador/touch segue `não verificado`.)*
+- [x] Validar em desktop e emulação mobile (DevTools touch) o arraste nos canvas, reload do histórico e clique em itens salvos. *(Nota: validação em navegador concluída com **PASS** em produção em `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22, 0 erros de console/CSP, `node --test` 33/33.)*
 
 ## Pendências
 
-- Validação manual em desktop e emulação touch (DevTools) do arraste em `#colorPicker`/`#huePicker`, reload do histórico e clique em itens salvos.
+Nenhuma.

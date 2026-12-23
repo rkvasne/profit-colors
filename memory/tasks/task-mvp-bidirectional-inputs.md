@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 id: T-02
 wave: 2
 prompt: "08"
@@ -76,9 +76,10 @@ Esta task depende do módulo puro extraído na `T-01` (especialmente `profitCode
 - [x] Refatorar `updateUI()` e `handleInputUpdate()` para não sobrescrever o input atualmente em foco durante a digitação, normalizando no `blur`/`change`.
 - [x] Adicionar indicação visual e acessível (`aria-invalid`) para entradas inválidas em Hex, `#rgbSingle`, RGB e código Profit.
 - [x] Alinhar comportamento e textos i18n do atalho `Esc` e aplicar guarda `document.activeElement?.blur?.()`.
-- [ ] Validar fluxo completo no navegador (digitação parcial, colagem, valores fora de faixa, `Esc` com e sem foco em input) e rodar `node --test`. *(Nota: `node --test` passou 29/29; validação interativa no navegador segue `não verificado`.)*
+- [x] Validar fluxo completo no navegador (digitação parcial, colagem, valores fora de faixa, `Esc` com e sem foco em input) e rodar `node --test`. *(Nota: validação em navegador concluída com **PASS** em produção em `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22, 0 erros de console/CSP, `node --test` 33/33.)*
 
 ## Pendências
 
-- Validação manual interativa no navegador para digitação parcial, colagem, valores inválidos e atalho `Esc`.
-- Decisões fechadas nesta rodada: `Esc` reseta a cor para `#000000` + fecha tooltip + `activeElement?.blur?.()`; `#profitCodeInput` adicionado em `.input-section` preservando clique rápido em `#result`.
+Nenhuma.
+
+*(Decisões fechadas: `Esc` reseta a cor para `#000000` + fecha tooltip + `activeElement?.blur?.()`; `#profitCodeInput` adicionado em `.input-section` preservando clique rápido em `#result`.)*

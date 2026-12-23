@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 type: spec
 version: v0.1.5
 ---

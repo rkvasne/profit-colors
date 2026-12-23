@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 id: T-01
 wave: 1
 prompt: "08"
@@ -77,9 +77,10 @@ Esta task estabelece a fundação técnica da Onda 1:
 - [x] Aplicar validação de faixa `[0..255]` nas conversões, em `getStoredHistory` e no carregamento de cores (`loadColor`).
 - [x] Criar suíte de testes unitários com `node --test` cobrindo casos válidos, fronteiras (`0`, `255`, `16777215`), round-trip e entradas inválidas.
 - [x] Criar workflow `.github/workflows/ci.yml` executando `node --test`.
-- [ ] Executar `node --test` localmente e validar abertura estática de `index.html` e `app.html` em servidor local HTTP sem erros de console/CORS. *(Nota: `node --test` passou 22/22; abertura em navegador com servidor HTTP local segue `não verificado`.)*
+- [x] Executar `node --test` localmente e validar abertura estática de `index.html` e `app.html` em servidor local HTTP sem erros de console/CORS. *(Nota: validação em navegador concluída com **PASS** em produção em `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22, 0 erros de console/CSP, `node --test` 33/33.)*
 
 ## Pendências
 
-- Validação manual em navegador via servidor HTTP local (ex.: `python -m http.server 8000`) de `index.html` e `app.html` sem erros de console/CORS (ES Modules).
-- Decisão fechada nesta rodada: adotado `package.json` minimalista (`"type": "module"`, zero dependências, sem bundler) para compatibilidade nativa entre `node --test` e arquivos `.js` no GitHub Pages.
+Nenhuma.
+
+*(Decisão fechada: adotado `package.json` minimalista com `"type": "module"`, zero dependências e sem bundler para compatibilidade nativa entre `node --test` e arquivos `.js` no GitHub Pages.)*

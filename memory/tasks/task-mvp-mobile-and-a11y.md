@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 id: T-05
 wave: 3
 prompt: "08"
@@ -51,8 +51,8 @@ Esta tarefa resolve três lacunas de responsividade e acessibilidade identificad
 - [x] Adicionar breakpoints responsivos nas grades de paletas (`repeat(12, ...)`) em `css/app.css` (`F-15`)
 - [x] Melhorar affordance interativa em `#colorPreview` e `#result` (`F-18`)
 - [x] Garantir semântica/foco/acionamento por teclado (`Enter`/`Space` e `:focus-visible`) em `.faq-item`, `.history-item`, `.color-item-std` e `#result` (`F-18`)
-- [ ] Validar em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa apenas por teclado *(Validação visual/interativa no navegador segue `não verificado`.)*
+- [x] Validar em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa apenas por teclado *(Validação em navegador **PASS** em produção: `https://rkvasne.github.io/profit-colors/` `v0.2.0` em 2026-12-22 — mobile `375x812` sem overflow, paletas em 4 colunas, navegação por teclado no FAQ/app e 0 violações de CSP em `index.html`, `app.html` e rota `404`.)*
 
 ## Pendências
 
-- Validação manual no navegador em viewports mobile (`375px`, `768px`) e desktop, além de navegação completa por teclado (`Tab`, `Enter`, `Space`).
+Nenhuma.
